@@ -35,3 +35,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## Status
 
 The full flow was tested on an Android 37.2 emulator. Setting sounds automatically has not been confirmed on a Samsung phone yet.
+
+## License
+
+[MIT](LICENSE)
