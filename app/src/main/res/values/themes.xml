@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.Pling" parent="android:Theme.Material.Light.NoActionBar" />
+    <color name="icon_bg">#2446D8</color>
+</resources>
