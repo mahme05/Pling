@@ -14,6 +14,9 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
+/** Sound files can come from other apps, so their headers are not trusted: a huge rate would exhaust memory. */
+fun playable(rate: Int, channels: Int) = rate in 4_000..192_000 && channels in 1..2
+
 /** Interleaved 16-bit audio. */
 class Pcm(val rate: Int, val channels: Int, val data: ShortArray)
 

@@ -4,3 +4,5 @@ local.properties
 .kotlin/
 # Third-party APKs pulled for analysis; not ours to redistribute.
 reference/
+*.jks
+*.keystore

@@ -12,6 +12,10 @@ An Android app that gives each app its own notification sound, all made from the
 
 Pling saves each sound to `Notifications/` and sets it on the other app's notification category. Android plays it from there, so Pling does not need to be running.
 
+## Install
+
+Download `Pling-<version>.apk` from the [latest release](https://github.com/mahme05/Pling/releases/latest) and open it on your phone.
+
 ## Set up a sound
 
 1. Tap **Add an app**, pick an app and a sound, then tap **Use this sound**.
@@ -29,8 +33,11 @@ You need JDK 21 and the Android SDK with platform 37.2. The app runs on Android 
 
 ```sh
 ./gradlew testDebugUnitTest assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+This makes a debug build for development only. Anyone with adb access to the phone can read a debug build's data, so install the signed release for everyday use.
+
+To publish a release, raise `versionCode` and `versionName` in `app/build.gradle.kts`, then push a matching tag such as `v1.1`. GitHub Actions tests, builds, signs and publishes the APK.
 
 ## Status
 

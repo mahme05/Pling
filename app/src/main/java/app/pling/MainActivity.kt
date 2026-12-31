@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -111,6 +112,11 @@ class MainActivity : ComponentActivity() {
         } catch (e: java.io.IOException) {
             Log.w("Pling", "Work failed", e)
             say("Couldn't write the sound file. Check that the phone has free space, then try again.")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            Log.w("Pling", "Work failed", e)
+            say("That didn't work. Try again, or pick another sound.")
         }
     }
 

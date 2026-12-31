@@ -35,6 +35,12 @@ class PlingTest {
         assertEquals(rate + 2 * (rate * 0.32f).toInt(), tone.shaped(Shape(rings = 3)).data.size)
     }
 
+    @Test fun hostileHeadersAreRejected() {
+        assertTrue(playable(44100, 2))
+        for (rate in listOf(-1, 0, 200_000, Int.MAX_VALUE)) assertFalse(playable(rate, 1))
+        for (channels in listOf(0, 3, Int.MAX_VALUE)) assertFalse(playable(44100, channels))
+    }
+
     @Test fun wavHeader() {
         val wav = tone.toWav()
         assertEquals("RIFF", String(wav, 0, 4))

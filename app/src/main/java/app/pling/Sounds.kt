@@ -157,6 +157,7 @@ class Sounds(private val ctx: Context) {
             codec.start()
             var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            if (!playable(rate, channels)) return null
             val out = ByteArrayOutputStream()
             val info = MediaCodec.BufferInfo()
             var inputDone = false
@@ -177,7 +178,7 @@ class Sounds(private val ctx: Context) {
                     rate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                     channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                     val encoding = codec.outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
-                    if (encoding != AudioFormat.ENCODING_PCM_16BIT) return null
+                    if (encoding != AudioFormat.ENCODING_PCM_16BIT || !playable(rate, channels)) return null
                 } else if (o >= 0) {
                     idle = 0
                     val chunk = ByteArray(info.size)
@@ -189,7 +190,7 @@ class Sounds(private val ctx: Context) {
                     idle++
                 }
             }
-            if (out.size() == 0 || channels !in 1..2) return null
+            if (out.size() == 0) return null
             val shorts = ByteBuffer.wrap(out.toByteArray()).order(ByteOrder.nativeOrder()).asShortBuffer()
             return Pcm(rate, channels, ShortArray(shorts.remaining()).also(shorts::get))
         } finally {

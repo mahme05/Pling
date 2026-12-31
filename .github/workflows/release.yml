@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Check that the tag matches versionName
+        run: grep -qF "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
+
+      - name: Test
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLING_KEYSTORE_BASE64 }}
+          PLING_KEYSTORE_PASSWORD: ${{ secrets.PLING_KEYSTORE_PASSWORD }}
+          PLING_KEYSTORE: ${{ runner.temp }}/pling.jks
+        run: |
+          trap 'rm -f "$PLING_KEYSTORE"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$PLING_KEYSTORE"
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Verify the APK
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apk="Pling-${GITHUB_REF_NAME#v}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+          grep -q "CN=Pling" certs.txt
+          if "$tools/aapt2" dump badging "$apk" | grep -q application-debuggable; then exit 1; fi
+          sha256sum "$apk" > "$apk.sha256"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Pling-*.apk Pling-*.apk.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
